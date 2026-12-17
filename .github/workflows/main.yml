@@ -1,0 +1,33 @@
+name: Tests and code coverage
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore packages
+        run: dotnet restore Source_Code/ServiceDesk.sln
+
+      - name: Run tests and collect coverage
+        run: dotnet test Source_Code/ServiceDesk.sln --collect:"XPlat Code Coverage" --results-directory Source_Code/TestResults
+
+      - name: Upload coverage results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-results
+          path: Source_Code/TestResults/**/coverage.cobertura.xml
+          if-no-files-found: warn
